@@ -1,22 +1,57 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import './Identificacao.css'
-import { GoogleLogin } from '@react-oauth/google'
 
+import { useNavigate } from 'react-router-dom'
+import { GoogleLogin } from '@react-oauth/google'
+import './Identificacao.css'
 
 function Identificacao() {
-  const [nome, setNome] = useState('')
   const navigate = useNavigate()
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+  async function autenticarGoogle(credential: string) {
+    try {
+      const resposta = await fetch(
+        'http://localhost:3000/auth/google',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ credential }),
+        }
+      )
 
-    if (!nome.trim()) {
-      alert('Digite seu nome para continuar.')
-      return
+      const dados = await resposta.json()
+
+      if (!resposta.ok) {
+        throw new Error(
+          dados.erro || 'Erro na autenticação'
+        )
+      }
+
+      if (!dados.token || !dados.usuario) {
+        throw new Error('Resposta de autenticação inválida.')
+      }
+
+      // Armazena o token JWT
+      localStorage.setItem('token', dados.token)
+
+      // Armazena os dados do usuário autenticado
+      localStorage.setItem(
+        'usuario',
+        JSON.stringify(dados.usuario)
+      )
+
+      // Redireciona para a página inicial
+      navigate('/inicio', {
+        replace: true,
+        state: {
+          nome: dados.usuario.nome,
+        },
+      })
+
+    } catch (erro) {
+      console.error('Erro ao autenticar:', erro)
+      alert('Não foi possível concluir o login.')
     }
-
-    navigate('/inicio', { state: { nome: nome.trim() } })
   }
 
   return (
@@ -36,60 +71,24 @@ function Identificacao() {
         <div className="identificacao-card">
           <div className="user-icon">👤</div>
 
-          <h2>Seja bem-vindo!</h2>
+          <h2>Seja bem-vindo(a)!</h2>
 
           <p className="descricao">
-            Para começar, diga como podemos chamar você.
+            Entre com sua conta Google para organizar
+            suas disciplinas e tarefas.
           </p>
 
-          <form onSubmit={handleSubmit}>
-            <label htmlFor="nome">Seu nome</label>
-
-            <input
-              id="nome"
-              type="text"
-              placeholder="Digite seu nome"
-              value={nome}
-              onChange={(event) => setNome(event.target.value)}
-            />
-
-            <button type="submit">
-              Continuar
-              <span>→</span>
-            </button>
-          </form>
           <div className="google-login">
             <GoogleLogin
-              onSuccess={async (credentialResponse) => {
-                  try {
-                    const resposta = await fetch('http://localhost:3000/auth/google', {
-                      method: 'POST',
-                      headers: {
-                        'Content-Type': 'application/json',
-                      },
-                      body: JSON.stringify({
-                        credential: credentialResponse.credential,
-                      }),
-                    })
-
-                    const dados = await resposta.json()
-
-                    if (!resposta.ok) {
-                      throw new Error(dados.erro || 'Erro na autenticação')
-                    }
-
-                    console.log('Usuário autenticado:', dados.usuario)
-
-                      navigate('/inicio', {
-                        state: {
-                          nome: dados.usuario.nome,
-                        },
-                      })
-                  } catch (erro) {
-                    console.error('Erro ao autenticar:', erro)
-                    alert('Não foi possível concluir o login.')
-                  }
-                }}
+              onSuccess={(credentialResponse) => {
+                if (credentialResponse.credential) {
+                  autenticarGoogle(
+                    credentialResponse.credential
+                  )
+                } else {
+                  alert('Credencial Google não recebida.')
+                }
+              }}
               onError={() => {
                 alert('Não foi possível entrar com Google.')
               }}

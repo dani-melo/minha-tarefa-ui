@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import AppLayout from '../../layouts/AppLayout'
-import { API_URL } from '../../services/api'
+import { API_URL, apiFetch } from '../../services/api'
 import './ListaTarefas.css'
 
 interface Tarefa {
@@ -26,7 +26,7 @@ function ListaTarefas() {
   useEffect(() => {
     async function carregarTarefas() {
       try {
-        const resposta = await fetch(`${API_URL}/tarefas`)
+        const resposta = await apiFetch(`${API_URL}/tarefas`)
 
         if (!resposta.ok) {
           throw new Error('Erro ao buscar tarefas')

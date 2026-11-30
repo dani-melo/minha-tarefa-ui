@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import AppLayout from '../../layouts/AppLayout'
-import { API_URL } from '../../services/api'
+import { API_URL, apiFetch } from '../../services/api'
 import './DetalhesTarefa.css'
 
 interface Tarefa {
@@ -25,12 +25,13 @@ function DetalhesTarefa() {
   const [tarefa, setTarefa] = useState<Tarefa | null>(null)
   const [carregando, setCarregando] = useState(true)
   const [salvandoStatus, setSalvandoStatus] = useState(false)
+  const [excluindo, setExcluindo] = useState(false)
   const [erro, setErro] = useState('')
 
   useEffect(() => {
     async function carregarTarefa() {
       try {
-        const resposta = await fetch(`${API_URL}/tarefas/${id}`)
+        const resposta = await apiFetch(`${API_URL}/tarefas/${id}`)
 
         if (!resposta.ok) {
           throw new Error('Não foi possível carregar a tarefa.')
@@ -54,13 +55,13 @@ function DetalhesTarefa() {
   }, [id])
 
   async function alterarStatus(novoStatus: string) {
-    if (!tarefa || salvandoStatus) return
+    if (!tarefa || salvandoStatus || excluindo) return
 
     setErro('')
     setSalvandoStatus(true)
 
     try {
-      const resposta = await fetch(`${API_URL}/tarefas/${tarefa.id}`, {
+      const resposta = await apiFetch(`${API_URL}/tarefas/${tarefa.id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json'
@@ -80,6 +81,47 @@ function DetalhesTarefa() {
       setErro('Não foi possível atualizar o status.')
     } finally {
       setSalvandoStatus(false)
+    }
+  }
+
+  async function excluirTarefa() {
+    if (!tarefa || excluindo || salvandoStatus) return
+
+    const confirmou = window.confirm(
+      `Deseja realmente excluir a tarefa "${tarefa.titulo}"?`
+    )
+
+    if (!confirmou) return
+
+    setErro('')
+    setExcluindo(true)
+
+    try {
+      const resposta = await apiFetch(
+        `${API_URL}/tarefas/${tarefa.id}`,
+        {
+          method: 'DELETE'
+        }
+      )
+
+      if (!resposta.ok) {
+        const dados = await resposta.json().catch(() => null)
+
+        throw new Error(
+          dados?.erro || 'Não foi possível excluir a tarefa.'
+        )
+      }
+
+      navigate('/tarefas', { replace: true })
+
+    } catch (error) {
+      setErro(
+        error instanceof Error
+          ? error.message
+          : 'Não foi possível excluir a tarefa.'
+      )
+    } finally {
+      setExcluindo(false)
     }
   }
 
@@ -122,7 +164,7 @@ function DetalhesTarefa() {
                   className={`status-tarefa status-${classeStatus(tarefa.status)}`}
                   value={tarefa.status}
                   onChange={(evento) => alterarStatus(evento.target.value)}
-                  disabled={salvandoStatus}
+                  disabled={salvandoStatus || excluindo}
                 >
                   <option value="Pendente">Pendente</option>
                   <option value="Em andamento">Em andamento</option>
@@ -133,6 +175,7 @@ function DetalhesTarefa() {
                   type="button"
                   className="editar-tarefa-button"
                   onClick={() => navigate(`/tarefas/${tarefa.id}/editar`)}
+                  disabled={excluindo || salvandoStatus}
                 >
                   ✏️ Editar
                 </button>
@@ -140,10 +183,11 @@ function DetalhesTarefa() {
                 <button
                   type="button"
                   className="excluir-tarefa-button"
-                  disabled
-                  title="Exclusão disponível em uma próxima etapa"
+                  onClick={excluirTarefa}
+                  disabled={excluindo || salvandoStatus}
+                  title="Excluir tarefa"
                 >
-                  🗑️ Excluir
+                  {excluindo ? 'Excluindo...' : '🗑️ Excluir'}
                 </button>
 
               </div>

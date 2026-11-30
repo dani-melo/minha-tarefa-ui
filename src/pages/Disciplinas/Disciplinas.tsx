@@ -2,10 +2,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import "./Disciplinas.css";
-import Sidebar from "../../components/Sidebar/Sidebar";
 import AppLayout from "../../layouts/AppLayout";
 
-const API_URL = "http://localhost:3000";
+import { API_URL, apiFetch } from "../../services/api";
 
 type Disciplina = {
   id: number;
@@ -43,8 +42,8 @@ export default function Disciplinas() {
 
     try {
       const [resDisciplinas, resTarefas] = await Promise.all([
-        fetch(`${API_URL}/disciplinas`),
-        fetch(`${API_URL}/tarefas`),
+        apiFetch(`${API_URL}/disciplinas`),
+        apiFetch(`${API_URL}/tarefas`),
       ]);
 
       if (!resDisciplinas.ok) {
@@ -129,7 +128,7 @@ export default function Disciplinas() {
         ? `${API_URL}/disciplinas/${id}`
         : `${API_URL}/disciplinas`;
 
-      const resposta = await fetch(url, {
+      const resposta = await apiFetch(url, {
         method: editando ? "PUT" : "POST",
         headers: {
           "Content-Type": "application/json",
@@ -177,7 +176,7 @@ export default function Disciplinas() {
     setErro("");
 
     try {
-      const resposta = await fetch(
+      const resposta = await apiFetch(
         `${API_URL}/disciplinas/${disciplina.id}`,
         { method: "DELETE" }
       );

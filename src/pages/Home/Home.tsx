@@ -1,10 +1,20 @@
-import { NavLink, useLocation } from 'react-router-dom'
+import { NavLink } from 'react-router-dom'
 import AppLayout from '../../layouts/AppLayout'
 import './Home.css'
 
 function Home() {
-  const location = useLocation()
-  const nome = location.state?.nome
+  let nome = 'Estudante'
+
+  try {
+    const usuarioSalvo = localStorage.getItem('usuario')
+
+    if (usuarioSalvo) {
+      const usuario = JSON.parse(usuarioSalvo)
+      nome = usuario.nome || 'Estudante'
+    }
+  } catch {
+    nome = 'Estudante'
+  }
 
   const dataAtual = new Intl.DateTimeFormat('pt-BR', {
     day: '2-digit',

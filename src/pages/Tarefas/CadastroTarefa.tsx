@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import AppLayout from '../../layouts/AppLayout'
-import { API_URL } from '../../services/api'
+import { API_URL, apiFetch } from '../../services/api'
 import './CadastroTarefa.css'
 
 interface Disciplina {
@@ -33,7 +33,7 @@ function CadastroTarefa() {
   useEffect(() => {
     async function carregarDisciplinas() {
       try {
-        const resposta = await fetch(`${API_URL}/disciplinas`)
+        const resposta = await apiFetch(`${API_URL}/disciplinas`)
 
         if (!resposta.ok) {
           throw new Error('Erro ao carregar disciplinas')
@@ -57,7 +57,7 @@ useEffect(() => {
 
   async function carregarTarefa() {
     try {
-      const resposta = await fetch(`${API_URL}/tarefas/${id}`)
+      const resposta = await apiFetch(`${API_URL}/tarefas/${id}`)
 
       if (!resposta.ok) {
         throw new Error('Erro ao carregar tarefa')
@@ -107,7 +107,7 @@ async function salvarTarefa(evento: FormEvent<HTMLFormElement>) {
   setSalvando(true)
 
   try {
-    const resposta = await fetch(
+    const resposta = await apiFetch(
       editando
         ? `${API_URL}/tarefas/${id}`
         : `${API_URL}/tarefas`,
