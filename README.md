@@ -1,417 +1,321 @@
-# Minha Tarefa
+# Minha Tarefa — UI
 
-Aplicação web desenvolvida para auxiliar estudantes na organização de suas disciplinas e tarefas acadêmicas.
+## Sobre o projeto
 
-O sistema permite cadastrar disciplinas, registrar atividades, acompanhar prazos e atualizar o andamento das tarefas, proporcionando uma organização simples e prática dos estudos.
+O Minha Tarefa é uma aplicação web desenvolvida para auxiliar
+estudantes na organização de suas atividades acadêmicas,
+proporcionando uma interface simples, intuitiva e responsiva
+para o gerenciamento de disciplinas, tarefas e prazos.
 
-## 1. Objetivo
+A aplicação permite que cada usuário organize suas atividades
+de maneira individualizada, acompanhe seu progresso e visualize
+as informações relacionadas à sua rotina de estudos.
 
-Desenvolver uma aplicação web que facilite o gerenciamento de disciplinas e tarefas acadêmicas, permitindo que estudantes organizem seus estudos, acompanhem atividades e consultem informações em um único ambiente.
+Este repositório contém o front-end da aplicação, responsável
+pela interface gráfica, interação com o usuário e comunicação
+com a API REST.
 
-## 2. Tecnologias utilizadas
+O projeto é desenvolvido como atividade acadêmica do curso
+de Tecnologia em Sistemas para Internet da UAPI/UESPI.
 
-### Frontend
+## Objetivo
+
+Desenvolver uma aplicação web que contribua para a organização
+acadêmica dos estudantes, facilitando o acompanhamento das
+disciplinas, atividades, prioridades e prazos de entrega.
+
+## Tecnologias utilizadas
+
 - React
 - TypeScript
 - Vite
-- CSS
-- React Router
-- Fetch API
+- HTML5
+- CSS3
+- Axios
+- React Router DOM
+- Google OAuth
+- ESLint
+- Git e GitHub
 
-### Backend
-- Node.js
-- Express
-- TypeScript
-- Prisma ORM
-- PostgreSQL (Supabase)
+## Funcionalidades implementadas
 
-### Ferramentas de desenvolvimento
-- Visual Studio Code
-- Git
-- GitHub
-- Postman
-- Trello
+### Autenticação de usuários
 
-## 3. Funcionalidades implementadas
+- Cadastro com nome, e-mail e senha.
+- Login com e-mail e senha.
+- Login utilizando uma conta Google.
+- Alternância entre os formulários de login e cadastro.
+- Exibição e ocultação da senha.
+- Validação dos campos dos formulários.
+- Feedback de carregamento.
+- Exibição de mensagens de erro.
+- Armazenamento do token de autenticação.
+- Identificação do usuário autenticado.
+- Proteção das rotas privadas.
+- Tratamento de sessões expiradas ou inválidas.
+- Encerramento da sessão por meio do logout.
 
-### 3.1. Identificação do estudante
+### Página inicial
 
-- Tela inicial de identificação.
-- Campo para informar o nome do estudante.
-- Acesso inicial à aplicação sem autenticação.
+- Identificação do usuário autenticado.
+- Resumo das atividades acadêmicas.
+- Indicadores baseados nos dados reais da API.
+- Visualização das tarefas pendentes.
+- Visualização das tarefas em andamento.
+- Visualização das tarefas concluídas.
+- Apresentação das próximas tarefas.
+- Navegação para as funcionalidades do sistema.
 
-**Observação:** inicialmente, o projeto foi desenvolvido com identificação apenas pelo nome. Entretanto, durante o desenvolvimento, identificou-se a necessidade de implementar autenticação para garantir que cada estudante tenha acesso somente às suas disciplinas e tarefas.
-
-Por esse motivo, foi definida como melhoria futura a implementação de **login com conta Google (Gmail)**, substituindo o modelo atual de identificação.
-
-### 3.2. Página inicial (Home)
-
-- Mensagem de boas-vindas.
-- Exibição da data atual.
-- Acesso às páginas de disciplinas e tarefas.
-- Estrutura visual com resumo acadêmico.
-- Seção destinada às próximas tarefas.
-
-**Observação:** os indicadores de disciplinas, tarefas pendentes e concluídas ainda apresentam valores estáticos. A integração desses indicadores com a API será realizada posteriormente.
-
-### 3.3. Gerenciamento de disciplinas
+### Gerenciamento de disciplinas
 
 - Cadastro de disciplinas.
+- Registro da carga horária.
 - Listagem das disciplinas cadastradas.
-- Edição do nome e da carga horária.
+- Edição das informações.
 - Exclusão de disciplinas.
-- Pesquisa pelo nome da disciplina.
-- Filtro de disciplinas com ou sem tarefas.
-- Exibição da quantidade de tarefas vinculadas.
-- Atualização da listagem após o cadastro ou a edição.
+- Integração com a API REST.
 
-As operações estão integradas à API REST, com armazenamento das informações no banco de dados PostgreSQL.
-
-### 3.4. Gerenciamento de tarefas
+### Gerenciamento de tarefas
 
 - Cadastro de tarefas.
 - Listagem das tarefas cadastradas.
-- Visualização dos detalhes de uma tarefa.
-- Edição das informações.
-- Atualização do status da tarefa.
-- Associação de tarefas às disciplinas cadastradas.
-- Registro de título, descrição, data de entrega e prioridade.
-- Exibição do status da tarefa na interface.
+- Edição de tarefas.
+- Exclusão de tarefas.
+- Definição de título e descrição.
+- Definição da data de entrega.
+- Classificação por prioridade.
+- Atualização do status.
+- Associação das tarefas às disciplinas.
+- Pesquisa de tarefas.
+- Filtragem das tarefas.
+- Integração com a API REST.
 
-Os dados são enviados e recuperados por meio da API REST, garantindo persistência no banco de dados.
+## Prioridades das tarefas
 
-### 3.5. Navegação e interface
+As tarefas podem ser classificadas em:
 
-- Menu lateral com as opções Início, Disciplinas, Tarefas e Sair.
-- Ícones nas opções do menu.
--Navegação entre páginas utilizando React Router.
+- Baixa.
+- Média.
+- Alta.
 
-Formulários de cadastro e edição.
+## Status das tarefas
 
-Interface organizada com CSS.
+As tarefas podem apresentar os seguintes status:
 
-Adaptações para diferentes tamanhos de tela.
+- Pendente.
+- Em andamento.
+- Concluída.
 
-Observação: atualmente, a opção Sair retorna à tela de identificação. O encerramento de uma sessão autenticada será implementado juntamente com o login Google.
+## Interface e experiência do usuário
 
-4. Integração com a API
+A interface foi desenvolvida considerando aspectos de
+usabilidade, organização visual e responsividade.
 
-O frontend utiliza requisições HTTP para se comunicar com a API REST desenvolvida em Node.js e Express.
+Entre os recursos utilizados estão:
 
-4.1. Endpoints de disciplinas
+- Identidade visual padronizada.
+- Paleta de cores consistente.
+- Tipografia Inter.
+- Componentes de interface reutilizáveis.
+- Formulários de cadastro e edição.
+- Cards informativos.
+- Menu de navegação.
+- Feedback visual das operações.
+- Adaptação da interface para diferentes tamanhos de tela.
 
-Método
+## Integração com o back-end
 
-Endpoint
+A comunicação entre o front-end e o back-end é realizada
+por meio de requisições HTTP utilizando Axios.
 
-Funcionalidade
+Foi implementada uma instância centralizada do Axios,
+responsável pela configuração da URL da API e pelo
+tratamento das requisições e respostas.
 
-POST
+Os interceptadores são utilizados para:
 
-/disciplinas
+- Adicionar automaticamente o token JWT às requisições
+  protegidas.
+- Identificar respostas relacionadas à autenticação.
+- Tratar sessões inválidas ou expiradas.
+- Redirecionar o usuário quando necessário.
 
-Cadastrar disciplina
+## Camada de serviços
 
-GET
+A comunicação com a API foi organizada em uma camada
+de serviços, separando as requisições HTTP dos componentes
+responsáveis pela interface.
 
-/disciplinas
+```text
+src/
+└── services/
+    ├── api.ts
+    ├── auth.service.ts
+    ├── disciplinas.service.ts
+    └── tarefas.service.ts
+```
 
-Listar disciplinas
+### api.ts
 
-PUT
+Responsável pela configuração centralizada do Axios
+e pelos interceptadores de requisição e resposta.
 
-/disciplinas/:id
+### auth.service.ts
 
-Atualizar disciplina
+Responsável pelas operações de autenticação, cadastro
+de usuários e login com Google.
 
-DELETE
+### disciplinas.service.ts
 
-/disciplinas/:id
+Responsável pelas operações relacionadas ao gerenciamento
+de disciplinas.
 
-Excluir disciplina
+### tarefas.service.ts
 
-4.2. Endpoints de tarefas
+Responsável pelas operações relacionadas ao gerenciamento
+de tarefas.
 
-Método
+## Autenticação e controle de acesso
 
-Endpoint
+O sistema utiliza tokens JWT fornecidos pela API para
+identificar os usuários autenticados.
 
-Funcionalidade
+Após a autenticação, o token e as informações públicas
+do usuário são armazenados no localStorage.
 
-POST
+As páginas privadas são protegidas contra acessos
+não autenticados.
 
-/tarefas
+Ao realizar o logout, os dados da sessão são removidos
+do armazenamento local.
 
-Cadastrar tarefa
+A validação definitiva do token e da propriedade dos
+recursos é realizada pelo back-end.
 
-GET
+## Pré-requisitos
 
-/tarefas
+- Node.js
+- npm
+- Git
+- API do Minha Tarefa em execução
+- Configuração do Google OAuth
 
-Listar tarefas
+## Instalação e execução
 
-GET
+### 1. Clonar o repositório
 
-/tarefas/:id
-
-Consultar detalhes de uma tarefa
-
-PUT
-
-/tarefas/:id
-
-Atualizar informações e status
-
-4.3. Comunicação entre frontend e backend
-
-A comunicação é realizada por meio da Fetch API.
-
-O backend possui configuração de CORS para permitir requisições provenientes do frontend durante o desenvolvimento local.
-
-5. Banco de dados
-
-O sistema utiliza PostgreSQL, hospedado no Supabase, com Prisma ORM para realizar a comunicação entre a aplicação e o banco de dados.
-
-Entidades implementadas
-
-Disciplina
-
-ID
-
-Nome
-
-Carga horária
-
-Tarefa
-
-ID
-
-Título
-
-Descrição
-
-Data de entrega
-
-Prioridade
-
-Status
-
-Disciplina vinculada
-
-Uma disciplina pode possuir várias tarefas, enquanto cada tarefa pertence a uma disciplina.
-
-Limitação atual: ainda não existe uma entidade de usuário autenticado. Portanto, as disciplinas e tarefas não estão separadas por estudante.
-
-Essa estrutura será ampliada na implementação do login Google.
-
-6. Como executar o projeto
-
-Pré-requisitos
-
-Node.js instalado.
-
-npm disponível.
-
-Backend configurado e em execução.
-
-Banco de dados PostgreSQL configurado.
-
-6.1. Clonar o repositório
-
+```bash
 git clone https://github.com/dani-melo/minha-tarefa-ui.git
+```
 
-6.2. Acessar a pasta
+### 2. Acessar o diretório
 
+```bash
 cd minha-tarefa-ui
+```
 
-6.3. Instalar as dependências
+### 3. Instalar as dependências
 
+```bash
 npm install
+```
 
-6.4. Iniciar o frontend
+### 4. Configurar as variáveis de ambiente
 
+Criar um arquivo .env na raiz do projeto e configurar
+a URL da API.
+
+```env
+VITE_API_URL=http://localhost:3000
+```
+
+Também é necessário configurar a identificação do
+cliente Google OAuth conforme a configuração utilizada
+no projeto.
+
+### 5. Executar a aplicação
+
+```bash
 npm run dev
+```
 
-A aplicação estará disponível, normalmente, em:
+A aplicação estará disponível localmente em:
 
 http://localhost:5173
 
-6.5. Configuração da API
+Para utilizar todas as funcionalidades, a API deverá
+estar em execução.
 
-Durante o desenvolvimento local, o frontend utiliza o endereço:
+## Build de produção
 
-http://localhost:3000
+Para gerar a versão de produção da aplicação:
 
-Para utilizar as funcionalidades integradas, é necessário manter o backend em execução.
+```bash
+npm run build
+```
 
-O backend está disponível em um repositório separado.
+Os arquivos gerados serão disponibilizados na pasta dist.
 
-7. Estrutura do frontend
+Para visualizar localmente a versão de produção:
 
-Principais diretórios e arquivos do projeto:
+```bash
+npm run preview
+```
 
-minha-tarefa-ui/
-├── public/
-├── src/
-│   ├── components/
-│   │   └── Sidebar/
-│   │       ├── Sidebar.tsx
-│   │       └── Sidebar.css
-│   ├── layouts/
-│   │   ├── AppLayout.tsx
-│   │   └── AppLayout.css
-│   ├── pages/
-│   │   ├── Identificacao/
-│   │   ├── Home/
-│   │   ├── Disciplinas/
-│   │   │   ├── Disciplinas.tsx
-│   │   │   └── Disciplinas.css
-│   │   └── Tarefas/
-│   │       ├── CadastroTarefa.tsx
-│   │       ├── DetalhesTarefa.tsx
-│   │       └── ListaTarefas.tsx
-│   ├── services/
-│   │   └── api.ts
-│   ├── App.tsx
-│   ├── main.tsx
-│   └── index.css
-├── package.json
-└── README.md
+## Status do projeto
 
-8. Situação atual do desenvolvimento
+### Entrega 4
 
-Funcionalidades concluídas
+- [x] Definição das tecnologias front-end.
+- [x] Criação do repositório remoto.
+- [x] Implementação da identidade visual.
+- [x] Desenvolvimento das interfaces.
+- [x] Gerenciamento de disciplinas.
+- [x] Gerenciamento de tarefas.
+- [x] Autenticação pelo Google.
+- [x] Cadastro com e-mail e senha.
+- [x] Login com e-mail e senha.
+- [x] Exibição e ocultação de senha.
+- [x] Proteção das rotas privadas.
+- [x] Controle da sessão do usuário.
+- [x] Configuração do Axios.
+- [x] Implementação da camada de serviços.
+- [x] Integração com a API REST.
+- [x] Página inicial com dados reais.
+- [x] Pesquisa e filtragem de tarefas.
+- [x] Feedback de carregamento e mensagens de erro.
+- [x] Geração do build de produção.
+- [ ] Conclusão dos testes complementares.
 
-Estrutura inicial do frontend.
+### Próximas etapas — Entrega 5
 
-Criação e versionamento dos repositórios.
+- [ ] Implementação da recuperação de senha.
+- [ ] Integração da recuperação de senha com a API.
+- [ ] Revisão da responsividade.
+- [ ] Revisão da experiência do usuário.
+- [ ] Revisão das dependências.
+- [ ] Testes finais de integração.
+- [ ] Configuração do ambiente de produção.
+- [ ] Publicação do front-end na Vercel.
+- [ ] Atualização da documentação final.
 
-Implementação da tela de identificação.
+## Repositório do back-end
 
-Implementação da página inicial.
-
-Criação do menu lateral de navegação.
-
-Implementação das telas de disciplinas.
-
-Implementação das telas de tarefas.
-
-Desenvolvimento dos oito endpoints da API.
-
-Configuração do banco de dados PostgreSQL.
-
-Integração do frontend com o backend.
-
-Configuração do CORS.
-
-Testes locais de cadastro, edição e exclusão de disciplinas.
-
-Testes locais de cadastro, listagem, edição e atualização de status das tarefas.
-
-Funcionalidades e melhorias planejadas
-
-Autenticação e gerenciamento de usuários
-
-Implementar login com conta Google (Gmail).
-
-Criar estrutura de usuários no banco de dados.
-
-Associar disciplinas e tarefas ao usuário autenticado.
-
-Garantir que cada estudante visualize e gerencie somente seus próprios dados.
-
-Implementar controle de sessão e logout.
-
-Melhorias no frontend
-
-Atualizar dinamicamente os indicadores da Home.
-
-Exibir próximas tarefas a partir dos dados da API.
-
-Integrar os filtros de tarefas aos dados.
-
-Aprimorar mensagens de carregamento, erro e confirmação.
-
-Realizar ajustes de responsividade e usabilidade.
-
-Melhorias no backend
-
-Implementar endpoint de exclusão de tarefas.
-
-Adicionar autenticação e autorização nas rotas.
-
-Adaptar os relacionamentos do banco de dados para os usuários.
-
-Ampliar as validações e o tratamento de erros.
-
-Publicação
-
-Preparar a aplicação para ambiente de produção.
-
-Publicar o frontend na Vercel.
-
-Publicar o backend no Render.
-
-Configurar variáveis de ambiente e comunicação entre os serviços.
-
-Realizar testes após a publicação.
-
-9. Próxima etapa: autenticação com Google
-
-Uma das principais melhorias planejadas é a substituição da identificação simples pelo nome por um sistema de autenticação com conta Google.
-
-Essa alteração foi definida após verificar que a identificação apenas pelo nome não permite distinguir os estudantes de maneira segura.
-
-Com a autenticação, cada estudante deverá possuir um acesso individual, permitindo que suas disciplinas e tarefas sejam vinculadas à sua conta.
-
-Resultados esperados
-
-Acesso por meio de uma conta Google.
-
-Identificação individual do estudante.
-
-Armazenamento das disciplinas e tarefas por usuário.
-
-Proteção dos dados contra acesso por outros estudantes.
-
-Continuidade do acesso aos dados em diferentes dispositivos.
-
-Status: funcionalidade planejada, ainda não implementada.
-
-10. Repositórios do projeto
-
-Frontend:
-https://github.com/dani-melo/minha-tarefa-ui
-
-Backend:
 https://github.com/dani-melo/minha-tarefa-api
 
-O desenvolvimento está sendo realizado com versionamento em branches específicas, permitindo organizar as alterações antes da integração à branch principal.
+## Desenvolvedoras
 
-11. Contexto acadêmico
+- Daniele Rocha Melo
+- Edilane
 
-O Minha Tarefa é desenvolvido como projeto acadêmico do curso de Tecnologia em Sistemas para Internet.
+## Instituição
 
-O projeto envolve a aplicação prática de conhecimentos relacionados a:
+Universidade Estadual do Piauí — UESPI
 
-Desenvolvimento de interfaces web.
+Universidade Aberta do Piauí — UAPI
 
-Programação com React e TypeScript.
+Curso: Tecnologia em Sistemas para Internet
 
-Desenvolvimento de APIs REST.
+## Finalidade
 
-Modelagem e persistência de dados.
-
-Integração entre frontend e backend.
-
-Versionamento com Git e GitHub.
-
-Organização de atividades de desenvolvimento.
-
-12. Status do projeto
-
-Em desenvolvimento.
-
-As principais funcionalidades de gerenciamento de disciplinas e tarefas estão implementadas e integradas localmente à API REST.
-
-As próximas etapas incluem autenticação com Google, associação dos dados aos usuários, melhorias na interface e publicação da aplicação em ambiente de produção.
+Projeto desenvolvido para fins acadêmicos.
