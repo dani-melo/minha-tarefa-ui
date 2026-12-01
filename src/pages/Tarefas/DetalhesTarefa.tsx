@@ -1,22 +1,17 @@
-
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { isAxiosError } from 'axios'
 import AppLayout from '../../layouts/AppLayout'
-import { API_URL, apiFetch } from '../../services/api'
-import './DetalhesTarefa.css'
 
-interface Tarefa {
-  id: number
-  titulo: string
-  descricao: string | null
-  dataEntrega: string
-  prioridade: string
-  status: string
-  disciplina: {
-    id: number
-    nome: string
-  }
-}
+import {
+  buscarTarefa,
+  atualizarTarefa,
+  excluirTarefa
+} from '../../services/tarefas.service'
+
+import type { Tarefa } from '../../services/tarefas.service'
+
+import './DetalhesTarefa.css'
 
 function DetalhesTarefa() {
   const navigate = useNavigate()
@@ -28,27 +23,45 @@ function DetalhesTarefa() {
   const [excluindo, setExcluindo] = useState(false)
   const [erro, setErro] = useState('')
 
+  function mensagemErro(error: unknown, mensagemPadrao: string) {
+    if (isAxiosError(error)) {
+      const mensagem =
+        error.response?.data?.erro ||
+        error.response?.data?.message
+
+      if (typeof mensagem === 'string') {
+        return mensagem
+      }
+    }
+
+    return mensagemPadrao
+  }
+
   useEffect(() => {
     async function carregarTarefa() {
+      setCarregando(true)
+      setErro('')
+      setTarefa(null)
+
       try {
-        const resposta = await apiFetch(`${API_URL}/tarefas/${id}`)
-
-        if (!resposta.ok) {
-          throw new Error('Não foi possível carregar a tarefa.')
-        }
-
-        const dados: Tarefa = await resposta.json()
+        const dados = await buscarTarefa(Number(id))
         setTarefa(dados)
-      } catch {
-        setErro('Não foi possível carregar os detalhes da tarefa.')
+      } catch (error) {
+        setErro(
+          mensagemErro(
+            error,
+            'Não foi possível carregar os detalhes da tarefa.'
+          )
+        )
       } finally {
         setCarregando(false)
       }
     }
 
-    if (id && /^\d+$/.test(id)) {
+    if (id && /^\d+$/.test(id) && Number(id) > 0) {
       carregarTarefa()
     } else {
+      setTarefa(null)
       setErro('Identificador da tarefa inválido.')
       setCarregando(false)
     }
@@ -61,30 +74,31 @@ function DetalhesTarefa() {
     setSalvandoStatus(true)
 
     try {
-      const resposta = await apiFetch(`${API_URL}/tarefas/${tarefa.id}`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          status: novoStatus
-        })
+      const tarefaAtualizada = await atualizarTarefa(
+        tarefa.id,
+        { status: novoStatus }
+      )
+
+      setTarefa({
+        ...tarefa,
+        ...tarefaAtualizada,
+        disciplina:
+          tarefaAtualizada.disciplina ?? tarefa.disciplina
       })
 
-      if (!resposta.ok) {
-        throw new Error('Erro ao atualizar status.')
-      }
-
-      const tarefaAtualizada: Tarefa = await resposta.json()
-      setTarefa(tarefaAtualizada)
-    } catch {
-      setErro('Não foi possível atualizar o status.')
+    } catch (error) {
+      setErro(
+        mensagemErro(
+          error,
+          'Não foi possível atualizar o status.'
+        )
+      )
     } finally {
       setSalvandoStatus(false)
     }
   }
 
-  async function excluirTarefa() {
+  async function removerTarefa() {
     if (!tarefa || excluindo || salvandoStatus) return
 
     const confirmou = window.confirm(
@@ -97,28 +111,16 @@ function DetalhesTarefa() {
     setExcluindo(true)
 
     try {
-      const resposta = await apiFetch(
-        `${API_URL}/tarefas/${tarefa.id}`,
-        {
-          method: 'DELETE'
-        }
-      )
-
-      if (!resposta.ok) {
-        const dados = await resposta.json().catch(() => null)
-
-        throw new Error(
-          dados?.erro || 'Não foi possível excluir a tarefa.'
-        )
-      }
+      await excluirTarefa(tarefa.id)
 
       navigate('/tarefas', { replace: true })
 
     } catch (error) {
       setErro(
-        error instanceof Error
-          ? error.message
-          : 'Não foi possível excluir a tarefa.'
+        mensagemErro(
+          error,
+          'Não foi possível excluir a tarefa.'
+        )
       )
     } finally {
       setExcluindo(false)
@@ -163,8 +165,11 @@ function DetalhesTarefa() {
                 <select
                   className={`status-tarefa status-${classeStatus(tarefa.status)}`}
                   value={tarefa.status}
-                  onChange={(evento) => alterarStatus(evento.target.value)}
+                  onChange={(evento) =>
+                    alterarStatus(evento.target.value)
+                  }
                   disabled={salvandoStatus || excluindo}
+                  aria-label="Status da tarefa"
                 >
                   <option value="Pendente">Pendente</option>
                   <option value="Em andamento">Em andamento</option>
@@ -174,7 +179,9 @@ function DetalhesTarefa() {
                 <button
                   type="button"
                   className="editar-tarefa-button"
-                  onClick={() => navigate(`/tarefas/${tarefa.id}/editar`)}
+                  onClick={() =>
+                    navigate(`/tarefas/${tarefa.id}/editar`)
+                  }
                   disabled={excluindo || salvandoStatus}
                 >
                   ✏️ Editar
@@ -183,7 +190,7 @@ function DetalhesTarefa() {
                 <button
                   type="button"
                   className="excluir-tarefa-button"
-                  onClick={excluirTarefa}
+                  onClick={removerTarefa}
                   disabled={excluindo || salvandoStatus}
                   title="Excluir tarefa"
                 >
@@ -193,11 +200,18 @@ function DetalhesTarefa() {
               </div>
             </div>
 
+            {salvandoStatus && (
+              <p role="status">Atualizando status...</p>
+            )}
+
             <div className="detalhes-informacoes">
 
               <div className="detalhe-item">
                 <span>Disciplina</span>
-                <strong>{tarefa.disciplina.nome}</strong>
+                <strong>
+                  {tarefa.disciplina?.nome ??
+                    'Disciplina não encontrada'}
+                </strong>
               </div>
 
               <div className="detalhe-item">

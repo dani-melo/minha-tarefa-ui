@@ -1,31 +1,21 @@
 
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { GoogleLogin } from '@react-oauth/google'
+import { autenticarGoogle } from '../../services/auth.service'
 import './Identificacao.css'
 
 function Identificacao() {
   const navigate = useNavigate()
 
-  async function autenticarGoogle(credential: string) {
+  const [carregando, setCarregando] = useState(false)
+
+  async function realizarLogin(credential: string) {
     try {
-      const resposta = await fetch(
-        'http://localhost:3000/auth/google',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ credential }),
-        }
-      )
+      setCarregando(true)
 
-      const dados = await resposta.json()
-
-      if (!resposta.ok) {
-        throw new Error(
-          dados.erro || 'Erro na autenticação'
-        )
-      }
+      // Utiliza o serviço de autenticação
+      const dados = await autenticarGoogle(credential)
 
       if (!dados.token || !dados.usuario) {
         throw new Error('Resposta de autenticação inválida.')
@@ -51,6 +41,8 @@ function Identificacao() {
     } catch (erro) {
       console.error('Erro ao autenticar:', erro)
       alert('Não foi possível concluir o login.')
+    } finally {
+      setCarregando(false)
     }
   }
 
@@ -79,20 +71,24 @@ function Identificacao() {
           </p>
 
           <div className="google-login">
-            <GoogleLogin
-              onSuccess={(credentialResponse) => {
-                if (credentialResponse.credential) {
-                  autenticarGoogle(
-                    credentialResponse.credential
-                  )
-                } else {
-                  alert('Credencial Google não recebida.')
-                }
-              }}
-              onError={() => {
-                alert('Não foi possível entrar com Google.')
-              }}
-            />
+            {carregando ? (
+              <p>Autenticando... Aguarde.</p>
+            ) : (
+              <GoogleLogin
+                onSuccess={(credentialResponse) => {
+                  if (credentialResponse.credential) {
+                    realizarLogin(
+                      credentialResponse.credential
+                    )
+                  } else {
+                    alert('Credencial Google não recebida.')
+                  }
+                }}
+                onError={() => {
+                  alert('Não foi possível entrar com Google.')
+                }}
+              />
+            )}
           </div>
         </div>
       </section>

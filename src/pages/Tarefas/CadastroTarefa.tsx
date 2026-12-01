@@ -1,16 +1,24 @@
-
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { isAxiosError } from 'axios'
 import AppLayout from '../../layouts/AppLayout'
-import { API_URL, apiFetch } from '../../services/api'
-import './CadastroTarefa.css'
 
-interface Disciplina {
-  id: number
-  nome: string
-  cargaHoraria: number
-}
+import {
+  listarDisciplinas
+} from '../../services/disciplinas.service'
+
+import type {
+  Disciplina
+} from '../../services/disciplinas.service'
+
+import {
+  buscarTarefa,
+  criarTarefa,
+  atualizarTarefa
+} from '../../services/tarefas.service'
+
+import './CadastroTarefa.css'
 
 function CadastroTarefa() {
   const navigate = useNavigate()
@@ -29,17 +37,12 @@ function CadastroTarefa() {
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState('')
   const [carregandoTarefa, setCarregandoTarefa] = useState(editando)
+  const [falhaCarregamento, setFalhaCarregamento] = useState(false)
 
   useEffect(() => {
     async function carregarDisciplinas() {
       try {
-        const resposta = await apiFetch(`${API_URL}/disciplinas`)
-
-        if (!resposta.ok) {
-          throw new Error('Erro ao carregar disciplinas')
-        }
-
-        const dados: Disciplina[] = await resposta.json()
+        const dados = await listarDisciplinas()
         setDisciplinas(dados)
       } catch {
         setErro('Não foi possível carregar as disciplinas.')
@@ -51,36 +54,32 @@ function CadastroTarefa() {
     carregarDisciplinas()
   }, [])
 
-  
-useEffect(() => {
-  if (!editando || !id) return
+  useEffect(() => {
+    if (!editando || !id) return
 
-  async function carregarTarefa() {
-    try {
-      const resposta = await apiFetch(`${API_URL}/tarefas/${id}`)
+    async function carregarTarefa() {
+      setCarregandoTarefa(true)
+      setFalhaCarregamento(false)
 
-      if (!resposta.ok) {
-        throw new Error('Erro ao carregar tarefa')
+      try {
+        const tarefa = await buscarTarefa(Number(id))
+
+        setTitulo(tarefa.titulo)
+        setDescricao(tarefa.descricao ?? '')
+        setDisciplinaId(String(tarefa.disciplinaId))
+        setDataEntrega(tarefa.dataEntrega.slice(0, 10))
+        setPrioridade(tarefa.prioridade)
+        setStatus(tarefa.status)
+      } catch {
+        setFalhaCarregamento(true)
+        setErro('Não foi possível carregar os dados da tarefa.')
+      } finally {
+        setCarregandoTarefa(false)
       }
-
-      const tarefa = await resposta.json()
-
-      setTitulo(tarefa.titulo)
-      setDescricao(tarefa.descricao ?? '')
-      setDisciplinaId(String(tarefa.disciplinaId))
-      setDataEntrega(tarefa.dataEntrega.slice(0, 10))
-      setPrioridade(tarefa.prioridade)
-      setStatus(tarefa.status)
-    } catch {
-      setErro('Não foi possível carregar os dados da tarefa.')
-    } finally {
-      setCarregandoTarefa(false)
     }
-  }
 
-  carregarTarefa()
-}, [editando, id])
-
+    carregarTarefa()
+  }, [editando, id])
 
   const voltar = () => {
     if (editando) {
@@ -90,58 +89,58 @@ useEffect(() => {
     }
   }
 
-  
-async function salvarTarefa(evento: FormEvent<HTMLFormElement>) {
-  evento.preventDefault()
-  setErro('')
+  async function salvarTarefa(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault()
 
-  if (carregandoTarefa) {
-    return
-  }
+    if (carregandoTarefa || falhaCarregamento || salvando) {
+      return
+    }
 
-  if (!titulo.trim() || !disciplinaId || !dataEntrega) {
-    setErro('Preencha todos os campos obrigatórios.')
-    return
-  }
+    setErro('')
 
-  setSalvando(true)
+    if (!titulo.trim() || !disciplinaId || !dataEntrega) {
+      setErro('Preencha todos os campos obrigatórios.')
+      return
+    }
 
-  try {
-    const resposta = await apiFetch(
-      editando
-        ? `${API_URL}/tarefas/${id}`
-        : `${API_URL}/tarefas`,
-      {
-        method: editando ? 'PUT' : 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          titulo: titulo.trim(),
-          descricao: descricao.trim(),
-          disciplinaId: Number(disciplinaId),
-          dataEntrega: `${dataEntrega}T12:00:00.000Z`,
-          prioridade,
-          status
-        })
+    setSalvando(true)
+
+    try {
+      const dados = {
+        titulo: titulo.trim(),
+        descricao: descricao.trim(),
+        disciplinaId: Number(disciplinaId),
+        dataEntrega: `${dataEntrega}T12:00:00.000Z`,
+        prioridade,
+        status
       }
-    )
 
-    if (!resposta.ok) {
-      throw new Error('Erro ao salvar tarefa')
-    }
+      if (editando) {
+        await atualizarTarefa(Number(id), dados)
+        navigate(`/tarefas/${id}`)
+      } else {
+        await criarTarefa(dados)
+        navigate('/tarefas')
+      }
 
-    if (editando) {
-      navigate(`/tarefas/${id}`)
-    } else {
-      navigate('/tarefas')
+    } catch (error) {
+      if (isAxiosError(error)) {
+        const mensagem =
+          error.response?.data?.erro ||
+          error.response?.data?.message
+
+        setErro(
+          typeof mensagem === 'string'
+            ? mensagem
+            : 'Não foi possível salvar a tarefa. Tente novamente.'
+        )
+      } else {
+        setErro('Não foi possível salvar a tarefa. Tente novamente.')
+      }
+    } finally {
+      setSalvando(false)
     }
-  } catch {
-    setErro('Não foi possível salvar a tarefa. Tente novamente.')
-  } finally {
-    setSalvando(false)
   }
-}
 
   return (
     <AppLayout>
@@ -280,13 +279,21 @@ async function salvarTarefa(evento: FormEvent<HTMLFormElement>) {
             <button
               type="submit"
               className="salvar-button"
-              disabled={salvando || carregandoDisciplinas || disciplinas.length === 0}
+              disabled={
+                salvando ||
+                carregandoDisciplinas ||
+                carregandoTarefa ||
+                falhaCarregamento ||
+                disciplinas.length === 0
+              }
             >
               {salvando
                 ? 'Salvando...'
-                : editando
-                  ? 'Salvar alterações'
-                  : 'Salvar'}
+                : carregandoTarefa
+                  ? 'Carregando...'
+                  : editando
+                    ? 'Salvar alterações'
+                    : 'Salvar'}
             </button>
           </div>
 

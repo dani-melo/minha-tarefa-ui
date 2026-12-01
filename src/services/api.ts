@@ -1,33 +1,62 @@
+import axios from "axios";
 
-export const API_URL = "http://localhost:3000";
+export const API_URL =
+  import.meta.env.VITE_API_URL || "http://localhost:3000";
 
-export async function apiFetch(
-  url: string,
-  options: RequestInit = {}
-): Promise<Response> {
+export const api = axios.create({
+  baseURL: API_URL,
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
+
+let encerrandoSessao = false;
+
+function encerrarSessao() {
+  if (encerrandoSessao) return;
+
+  encerrandoSessao = true;
+
+  localStorage.removeItem("token");
+  localStorage.removeItem("usuario");
+
+  alert("Sua sessão expirou ou é inválida. Entre novamente.");
+
+  window.location.replace("/");
+}
+
+// Rotas públicas de autenticação
+function rotaPublica(url?: string) {
+  return [
+    "/auth/google",
+    "/auth/login",
+    "/auth/register",
+  ].includes(url || "");
+}
+
+// Interceptador de requisições
+api.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");
 
-  const headers = new Headers(options.headers);
-
-  if (token) {
-    headers.set("Authorization", `Bearer ${token}`);
+  if (token && !rotaPublica(config.url)) {
+    config.headers.Authorization = `Bearer ${token}`;
   }
 
-  const resposta = await fetch(url, {
-    ...options,
-    headers,
-  });
+  return config;
+});
 
-  if (resposta.status === 401) {
-    localStorage.removeItem("token");
-    localStorage.removeItem("usuario");
+// Interceptador de respostas
+api.interceptors.response.use(
+  (response) => response,
 
-    alert("Sua sessão expirou ou é inválida. Entre novamente.");
+  (error) => {
+    if (
+      error.response?.status === 401 &&
+      !rotaPublica(error.config?.url)
+    ) {
+      encerrarSessao();
+    }
 
-    window.location.replace("/");
-
-    throw new Error("Sessão inválida ou expirada.");
+    return Promise.reject(error);
   }
-
-  return resposta;
-}
+);

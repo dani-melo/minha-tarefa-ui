@@ -1,16 +1,27 @@
-
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import "./Disciplinas.css";
 import AppLayout from "../../layouts/AppLayout";
 
-import { API_URL, apiFetch } from "../../services/api";
+import { listarTarefas } from "../../services/tarefas.service";
 
-type Disciplina = {
-  id: number;
-  nome: string;
-  cargaHoraria: number;
-};
+import { isAxiosError } from "axios";
+import {
+  listarDisciplinas,
+  criarDisciplina,
+  atualizarDisciplina,
+  excluirDisciplina as excluirDisciplinaApi,
+  type Disciplina,
+} from "../../services/disciplinas.service";
+
+function mensagemErro(error: unknown, fallback: string): string {
+  if (isAxiosError(error)) {
+    const dados = error.response?.data;
+    const mensagem = dados?.erro || dados?.message || dados?.mensagem;
+    return typeof mensagem === "string" ? mensagem : fallback;
+  }
+  return error instanceof Error ? error.message : fallback;
+}
 
 type Tarefa = {
   id: number;
@@ -41,27 +52,14 @@ export default function Disciplinas() {
     setErro("");
 
     try {
-      const [resDisciplinas, resTarefas] = await Promise.all([
-        apiFetch(`${API_URL}/disciplinas`),
-        apiFetch(`${API_URL}/tarefas`),
+      const [dadosDisciplinas, dadosTarefas] = await Promise.all([
+        listarDisciplinas(),
+        listarTarefas(),
       ]);
-
-      if (!resDisciplinas.ok) {
-        throw new Error("Não foi possível carregar as disciplinas.");
-      }
-
-      const dados = await resDisciplinas.json();
-      setDisciplinas(dados);
-
-      if (resTarefas.ok) {
-        setTarefas(await resTarefas.json());
-      }
+      setDisciplinas(dadosDisciplinas);
+      setTarefas(dadosTarefas);
     } catch (error) {
-      setErro(
-        error instanceof Error
-          ? error.message
-          : "Erro ao carregar disciplinas."
-      );
+      setErro(mensagemErro(error, "Erro ao carregar disciplinas."));
     } finally {
       setCarregando(false);
     }
@@ -73,11 +71,7 @@ export default function Disciplinas() {
 
   useEffect(() => {
     if (!editando || disciplinas.length === 0) return;
-
-    const disciplina = disciplinas.find(
-      (item) => item.id === Number(id)
-    );
-
+    const disciplina = disciplinas.find((item) => item.id === Number(id));
     if (disciplina) {
       setNome(disciplina.nome);
       setCargaHoraria(String(disciplina.cargaHoraria));
@@ -89,16 +83,13 @@ export default function Disciplinas() {
       const correspondeBusca = disciplina.nome
         .toLowerCase()
         .includes(busca.toLowerCase());
-
       const quantidade = tarefas.filter(
         (tarefa) => tarefa.disciplinaId === disciplina.id
       ).length;
-
       const correspondeFiltro =
         filtro === "todos" ||
         (filtro === "com" && quantidade > 0) ||
         (filtro === "sem" && quantidade === 0);
-
       return correspondeBusca && correspondeFiltro;
     });
   }, [disciplinas, tarefas, busca, filtro]);
@@ -124,37 +115,19 @@ export default function Disciplinas() {
     setSalvando(true);
 
     try {
-      const url = editando
-        ? `${API_URL}/disciplinas/${id}`
-        : `${API_URL}/disciplinas`;
+      const dados = { nome: nome.trim(), cargaHoraria: carga };
 
-      const resposta = await apiFetch(url, {
-        method: editando ? "PUT" : "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          nome: nome.trim(),
-          cargaHoraria: carga,
-        }),
-      });
-
-      if (!resposta.ok) {
-        const dados = await resposta.json().catch(() => null);
-        throw new Error(
-          dados?.erro ||
-          dados?.message ||
-          "Não foi possível salvar a disciplina."
-        );
+      if (editando) {
+        await atualizarDisciplina(Number(id), dados);
+      } else {
+        await criarDisciplina(dados);
       }
 
       navigate("/disciplinas");
       window.location.reload();
     } catch (error) {
       setErro(
-        error instanceof Error
-          ? error.message
-          : "Erro ao salvar disciplina."
+        mensagemErro(error, "Erro ao salvar disciplina.")
       );
     } finally {
       setSalvando(false);
@@ -176,23 +149,12 @@ export default function Disciplinas() {
     setErro("");
 
     try {
-      const resposta = await apiFetch(
-        `${API_URL}/disciplinas/${disciplina.id}`,
-        { method: "DELETE" }
-      );
-
-      if (!resposta.ok) {
-        throw new Error(
-          "Não foi possível excluir. Verifique se a disciplina possui tarefas vinculadas."
-        );
-      }
+      await excluirDisciplinaApi(disciplina.id);
 
       await carregarDisciplinas();
     } catch (error) {
       setErro(
-        error instanceof Error
-          ? error.message
-          : "Erro ao excluir disciplina."
+        mensagemErro(error, "Erro ao excluir disciplina.")
       );
     }
   }

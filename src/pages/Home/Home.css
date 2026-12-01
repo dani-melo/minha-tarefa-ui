@@ -265,6 +265,59 @@
   color: var(--color-text-secondary);
 }
 
+.home-lista-tarefas {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.home-tarefa-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #ffffff;
+  text-decoration: none;
+  color: inherit;
+  transition: background 0.2s;
+}
+
+.home-tarefa-item:hover {
+  background: #f8fafc;
+}
+
+.home-tarefa-icone {
+  font-size: 24px;
+}
+
+.home-tarefa-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 5px;
+  overflow-wrap: anywhere;
+}
+
+.home-tarefa-info strong {
+  font-size: 15px;
+  color: #1f2937;
+}
+
+.home-tarefa-info span {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.home-tarefa-data {
+  font-size: 13px;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+
 /* Responsividade */
 
 @media (max-width: 900px) {
@@ -318,5 +371,15 @@
 
   .home-header h2 {
     font-size: 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .home-tarefa-item {
+    flex-wrap: wrap;
+  }
+
+  .home-tarefa-data {
+    margin-left: 38px;
   }
 }
