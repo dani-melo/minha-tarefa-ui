@@ -1,3 +1,4 @@
+
 .identificacao-page {
   min-height: 100vh;
 }
@@ -7,6 +8,7 @@
 .app-header {
   width: 100%;
   padding: 32px 48px;
+  box-sizing: border-box;
 }
 
 .logo {
@@ -18,100 +20,79 @@
 .logo-icon {
   width: 42px;
   height: 42px;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
   background: var(--color-primary);
   color: white;
-
   border-radius: 10px;
-
   font-size: 24px;
   font-weight: 700;
 }
 
 .logo h1 {
   margin: 0;
-
   font-size: 24px;
   font-weight: 700;
-
   color: var(--color-primary);
 }
 
 .logo p {
   margin: 4px 0 0;
-
   font-size: 13px;
   color: var(--color-text-secondary);
 }
 
-/* Área central da identificação */
+/* Área central */
 
 .identificacao-container {
   min-height: calc(100vh - 110px);
-
   display: flex;
   align-items: center;
   justify-content: center;
-
   padding: 24px;
+  box-sizing: border-box;
 }
 
 .identificacao-card {
   width: 100%;
   max-width: 420px;
-
-  padding: 40px;
-
+  padding: 32px;
+  box-sizing: border-box;
   background: var(--color-card);
   border: 1px solid var(--color-border);
   border-radius: 16px;
-
   box-shadow: 0 8px 30px rgba(37, 99, 235, 0.08);
-
   text-align: center;
 }
 
-/* Ícone da identificação */
+/* Ícone */
 
 .user-icon {
-  width: 70px;
-  height: 70px;
-
-  margin: 0 auto 20px;
-
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 16px;
   display: flex;
   align-items: center;
   justify-content: center;
-
   background: #e8efff;
   border-radius: 50%;
-
-  font-size: 30px;
+  font-size: 28px;
 }
 
-/* Título do card */
+/* Título e descrição */
 
 .identificacao-card h2 {
   margin: 0 0 10px;
-
-  font-size: 28px;
+  font-size: 26px;
   font-weight: 700;
-
   color: var(--color-text);
 }
 
-/* Texto de apresentação */
-
 .descricao {
-  margin: 0 0 28px;
-
+  margin: 0 0 24px;
   font-size: 14px;
   line-height: 1.5;
-
   color: var(--color-text-secondary);
 }
 
@@ -121,35 +102,30 @@
   text-align: left;
 }
 
-/* Label do campo */
+.auth-campo {
+  margin-bottom: 16px;
+}
 
 .identificacao-card label {
   display: block;
-
   margin-bottom: 8px;
-
   font-size: 14px;
   font-weight: 600;
-
   color: var(--color-text);
 }
-
-/* Campo de nome */
 
 .identificacao-card input {
   width: 100%;
   height: 44px;
-
   padding: 0 14px;
-
+  box-sizing: border-box;
   border: 1px solid var(--color-border);
   border-radius: 8px;
-
+  background: var(--color-card);
+  color: var(--color-text);
   font-family: inherit;
   font-size: 14px;
-
   outline: none;
-
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
@@ -158,40 +134,162 @@
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
-/* Botão Continuar */
+.identificacao-card input:disabled {
+  opacity: 0.7;
+}
 
-.identificacao-card button {
-  width: 100%;
-  height: 44px;
+/* Campo de senha */
 
-  margin-top: 18px;
+.senha-container {
+  position: relative;
+}
 
+.senha-container input {
+  padding-right: 48px;
+}
+
+.mostrar-senha {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  background: transparent;
+  border: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
 
+.mostrar-senha:hover {
+  color: var(--color-primary);
+}
+
+.senha-orientacao {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+/* Botão principal */
+
+.auth-submit {
+  width: 100%;
+  height: 44px;
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border: none;
   border-radius: 8px;
-
   background: var(--color-primary);
   color: white;
-
   font-family: inherit;
   font-size: 14px;
   font-weight: 600;
-
   cursor: pointer;
-
   transition: background 0.2s, transform 0.1s;
 }
 
-.identificacao-card button:hover {
+.auth-submit:hover:not(:disabled) {
   background: #1d4ed8;
 }
 
-.identificacao-card button:active {
+.auth-submit:active:not(:disabled) {
   transform: scale(0.99);
+}
+
+.auth-submit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* Links de autenticação */
+
+.auth-link {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-primary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.auth-link:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.auth-link:disabled,
+.mostrar-senha:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.recuperar-senha {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Divisor */
+
+.auth-divisor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0;
+}
+
+.auth-divisor span {
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.auth-divisor p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+/* Login Google */
+
+.google-login {
+  display: flex;
+  justify-content: center;
+  min-height: 40px;
+}
+
+/* Alternância entre login e cadastro */
+
+.alternar-autenticacao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 24px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+/* Mensagem de erro */
+
+.mensagem-erro {
+  margin-bottom: 18px;
+  padding: 12px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: left;
 }
 
 /* Responsividade */
@@ -207,12 +305,12 @@
 
   .identificacao-container {
     min-height: auto;
-    padding: 40px 20px;
+    padding: 20px 16px 32px;
   }
 
   .identificacao-card {
     max-width: 100%;
-    padding: 30px 24px;
+    padding: 24px 20px;
   }
 
   .identificacao-card h2 {
